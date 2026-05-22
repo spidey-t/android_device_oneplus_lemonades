@@ -5,7 +5,6 @@ git clone https://github.com/spidey-t/vendor_oneplus_sm8250-common.git -b lineag
 
 # Common Device
 git clone https://github.com/spidey-t/device_oneplus_sm8250-common.git -b lineage-23.2 device/oneplus/sm8250-common 
-git clone https://github.com/spidey-t/device_oneplus_sm8250-common.git -b lineage-23.2 device/oneplus/sm8250-common 
 
 # Lemonades Vendor
 git clone https://github.com/spidey-t/vendor_oneplus_lemonades.git -b lineage-23.2 vendor/oneplus/lemonades
