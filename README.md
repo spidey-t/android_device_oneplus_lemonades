@@ -6,14 +6,14 @@ The device-specific local manifest is
 [`manifest/lemonades.xml`](manifest/lemonades.xml). It pins the device tree,
 kernel, vendor blobs, QTI boot-control implementation, Qualcomm decrypt
 support, and the QTI-wired `hardware/interfaces` fork to immutable commits.
-The device-tree revision is the `lemonades-aera-v1` tag.
+The device-tree revision is the `lemonades-aera-v2` tag.
 
 From an initialized AERA Android source checkout, install the manifest and sync:
 
 ```sh
 mkdir -p .repo/local_manifests
 curl -fL \
-  https://raw.githubusercontent.com/spidey-t/android_device_oneplus_lemonades/lemonades-aera-v1/manifest/lemonades.xml \
+  https://raw.githubusercontent.com/spidey-t/android_device_oneplus_lemonades/lemonades-aera-v2/manifest/lemonades.xml \
   -o .repo/local_manifests/lemonades.xml
 repo sync
 ```
@@ -55,9 +55,8 @@ tree uses TeamWin's legacy bootctrl layout; lemonades uses the QTI GPT HAL.
 Lemonades slot switching still needs on-device validation, including the
 known limitation that its recovery UFS boot-LUN setter is a stub.
 
-## Required functional follow-up
+## Fastbootd Health HAL
 
-Lemonades starts `boot-hal-1-1` but does not currently start
-`health-hal-2-1`. The Health HAL service is disabled by default, while
-fastbootd waits for it. Add `start health-hal-2-1` to the recovery boot action
-and test fastbootd USB before treating fastbootd as supported.
+The recovery boot action starts `health-hal-2-1`, which is disabled by default
+and required by fastbootd before it opens USB. This wiring has not yet been
+validated on a device; test fastbootd USB before treating it as confirmed.

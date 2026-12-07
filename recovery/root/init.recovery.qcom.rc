@@ -78,6 +78,8 @@ on fs
     mount ext4 /dev/block/by-name/persist /mnt/vendor/persist rw
 
 on boot
+    # Fastbootd waits for the recovery Health HAL before opening USB.
+    start health-hal-2-1
     # Kona's bootctrl implementation exposes HIDL 1.1. Start the matching
     # passthrough boot HAL so update_engine_sideload can manage A/B slots.
     start boot-hal-1-1

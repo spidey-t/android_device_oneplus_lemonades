@@ -4,7 +4,7 @@
 
     Copy this file to .repo/local_manifests/lemonades.xml before running
     `repo sync`. Device-side projects are pinned to immutable commits. The
-    device-tree project is pinned to the lemonades-aera-v1 tag, which points
+    device-tree project is pinned to the lemonades-aera-v2 tag, which points
     at the commit containing this manifest.
 
     This manifest replaces the shared hardware/interfaces project with the
@@ -14,7 +14,7 @@
     <project path="device/oneplus/lemonades"
              name="spidey-t/android_device_oneplus_lemonades"
              remote="github"
-             revision="lemonades-aera-v1" />
+             revision="lemonades-aera-v2" />
 
     <project path="kernel/oneplus/sm8250"
              name="spidey-t/android_kernel_oneplus_sm8250"
