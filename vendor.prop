@@ -5,6 +5,9 @@ bluetooth.device.default_name=OnePlus 9R
 ro.crypto.dm_default_key.options_format.version=2
 ro.crypto.volume.metadata.method=dm-default-key
 
+# Gatekeeper
+vendor.gatekeeper.disable_spu=true
+
 # USB
 vendor.usb.product_string=OnePlus 9R
 

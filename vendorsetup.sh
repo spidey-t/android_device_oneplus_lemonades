@@ -1,18 +1,34 @@
-echo "Cloning required repositories for OnePlus SM8250..."
+#
+# Copyright (C) 2026 AERA Recovery Project contributors
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
 
-# Common Vendor
-git clone https://github.com/spidey-t/vendor_oneplus_sm8250-common.git -b lineage-23.2 vendor/oneplus/sm8250-common
+FDEVICE="lemonades"
 
-# Common Device
-git clone https://github.com/spidey-t/device_oneplus_sm8250-common.git -b lineage-23.2 device/oneplus/sm8250-common 
+aera_get_target_device() {
+    local script_path
+    script_path="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+    if echo "$script_path" | grep -q "$FDEVICE"; then
+        AERA_BUILD_DEVICE="$FDEVICE"
+    elif echo "$0" | grep -q "$FDEVICE"; then
+        AERA_BUILD_DEVICE="$FDEVICE"
+    fi
+}
 
-# Lemonades Vendor
-git clone https://github.com/spidey-t/vendor_oneplus_lemonades.git -b lineage-23.2 vendor/oneplus/lemonades
+if [ -z "$AERA_BUILD_DEVICE" ]; then
+    aera_get_target_device
+fi
 
-# Hardware Oplus
-git clone https://github.com/spidey-t/hardware_oplus.git hardware/oplus
+if [ "$AERA_BUILD_DEVICE" = "$FDEVICE" ]; then
+    export AERA_ENABLE_ROOT_MANAGER=0
+    export AERA_ENABLE_MOBILE_DATA=0
 
-# Kernel
-git clone https://github.com/spidey-t/kernel_oneplus_sm8250.git kernel/oneplus/sm8250
+    export LC_ALL=C
+    export AERA_AB_DEVICE=1
+    export AERA_PRODUCT_PREFIX=AERA
+    export AERA_BUILD_STATUS=Unofficial
+    export AERA_BUILD_TYPE=Beta
+    export AERA_VANILLA_BUILD=1
 
-echo "All repositories cloned successfully!"
+fi
