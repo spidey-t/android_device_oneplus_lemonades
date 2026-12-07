@@ -1,38 +1,26 @@
 [
   {
     "remote": "github",
-    "repository": "spidey-t/android_device_oneplus_sm8250-common",
-    "target_path": "device/oneplus/sm8250-common",
-    "revision": "lineage-23.2"
-  },
-  {
-    "remote": "github",
     "repository": "spidey-t/android_kernel_oneplus_sm8250",
     "target_path": "kernel/oneplus/sm8250",
-    "revision": "lineage-23.2"
+    "revision": "be70448b64d35b50c88f59bf97f5ba28cd6a4ee5"
   },
   {
     "remote": "github",
     "repository": "spidey-t/vendor_oneplus_lemonades",
     "target_path": "vendor/oneplus/lemonades",
-    "revision": "aera"
+    "revision": "bfa88cf3946a3e0193a5e240c65891cbeeff32d0"
   },
   {
     "remote": "github",
     "repository": "spidey-t/vendor_oneplus_sm8250-common",
     "target_path": "vendor/oneplus/sm8250-common",
-    "revision": "aera"
+    "revision": "d264e8d5353703b1fc8f21fb8ac0f0559ea5e162"
   },
   {
     "remote": "github",
     "repository": "spidey-t/android_hardware_qcom_bootctrl",
     "target_path": "hardware/qcom/bootctrl",
-    "revision": "aera-16.0"
-  },
-  {
-    "remote": "github",
-    "repository": "LineageOS/android_hardware_oplus",
-    "target_path": "hardware/oplus",
-    "revision": "lineage-23.2"
+    "revision": "0a3db2b299e5d3abf4a9ff2d671879a749a51c12"
   }
 ]
