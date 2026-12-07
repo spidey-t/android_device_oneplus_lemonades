@@ -1,0 +1,4 @@
+# Recovery readiness handoff for AERA's Qualcomm FBE services. QSEECom itself
+# publishes vendor.sys.listeners.registered after its listener services start.
+on property:init.svc.hwservicemanager=running
+    setprop hwservicemanager.ready true

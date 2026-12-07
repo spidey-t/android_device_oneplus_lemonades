@@ -1,0 +1,94 @@
+#
+# Copyright (C) 2026 AERA Recovery Project contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+
+# Qualcomm recovery FBE support from AERA's qcom recovery common tree.
+import /init.recovery.qcom_decrypt.rc
+# Stage 1 WLAN bisect: wifi import enabled; CNSS/QRTR auto-starts remain disabled.
+import /init.recovery.wifi.rc
+
+# QCA6390/CNSS recovery services (lemonades/sm8250). Paths use sm8250-common
+# matching blobs where available; behavior adapted from AERA sm8250 reference.
+service vendor.qrtr-ns /vendor/bin/qrtr-ns -f
+    user root
+    group root
+    disabled
+    seclabel u:r:recovery:s0
+
+service pd-mapper /vendor/bin/pd-mapper
+    user root
+    group root
+    disabled
+    oneshot
+    seclabel u:r:recovery:s0
+
+service aera-cnss-daemon /system/bin/sh /system/bin/aera-wlan-prepare.sh cnss
+    user root
+    group root system inet net_admin wifi
+    disabled
+    oneshot
+    seclabel u:r:recovery:s0
+    setenv LD_LIBRARY_PATH /vendor/lib64:/system/lib64
+
+service aera-wlan-load /system/bin/sh /system/bin/aera-wlan-prepare.sh load
+    user root
+    group root
+    disabled
+    oneshot
+    seclabel u:r:recovery:s0
+
+service aera-wlan-driver /system/bin/sh /system/bin/aera-wlan-prepare.sh start
+    user root
+    group root wifi
+    disabled
+    oneshot
+    seclabel u:r:recovery:s0
+
+on init
+    # QTI gatekeeper on sm8250 can fail verification (e.g. code -38) in recovery
+    # when SPU is enabled; disable it to allow FBE credential unlock.
+    setprop vendor.gatekeeper.disable_spu true
+    setprop prepdecrypt.setpatch true
+    setprop sys.usb.configfs 1
+    mkdir /dev/fscklogs 0770 root system
+    mkdir /tmp/aera-cnss-sockets 0770 root root
+    mkdir /tmp/recovery 0777
+    mkdir /tmp/recovery/sockets 0777
+    write /sys/class/backlight/panel0-backlight/brightness 420
+
+on property:ro.boot.usbcontroller=*
+    setprop sys.usb.controller ${ro.boot.usbcontroller}
+    write /sys/class/udc/${ro.boot.usbcontroller}/device/../mode peripheral
+
+on fs
+    wait /dev/block/platform/soc/${ro.boot.bootdevice}
+    symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
+
+    # Qualcomm TEE/RPMB services and firmware-loaded daemons need the stock
+    # firmware mount before qseecomd/keymaster start during FBE decryption.
+    mkdir /vendor/firmware_mnt 0755 root root
+    mount vfat /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /vendor/firmware_mnt ro
+    mkdir /vendor/dsp 0755 root root
+    mount ext4 /dev/block/bootdevice/by-name/dsp${ro.boot.slot_suffix} /vendor/dsp ro
+    mkdir /vendor/bt_firmware 0755 root root
+    mount vfat /dev/block/bootdevice/by-name/bluetooth${ro.boot.slot_suffix} /vendor/bt_firmware ro
+    mkdir /mnt/vendor 0755 root root
+    mkdir /mnt/vendor/persist 0755 root root
+    mount ext4 /dev/block/by-name/persist /mnt/vendor/persist rw
+
+on boot
+    # Kona's bootctrl implementation exposes HIDL 1.1. Start the matching
+    # passthrough boot HAL so update_engine_sideload can manage A/B slots.
+    start boot-hal-1-1
+    # IPA/QRTR/PD mapper help QCA6390/CNSS bring-up in recovery on sm8250.
+    # Stage 3a WLAN bisect: qrtr-ns + pd-mapper enabled; /dev/ipa and cnss still disabled.
+    # write /dev/ipa 1
+    start vendor.qrtr-ns
+    start pd-mapper
+
+on property:sys.aera.cnss.data_ready=1
+    start aera-cnss-daemon
+    chmod 0666 /sys/devices/platform/soc/b0000000.qcom,cnss-qca6390/fs_ready
+    write /sys/devices/platform/soc/b0000000.qcom,cnss-qca6390/fs_ready 1
+    start aera-wlan-driver

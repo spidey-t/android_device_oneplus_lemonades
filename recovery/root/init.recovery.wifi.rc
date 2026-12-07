@@ -1,0 +1,17 @@
+# AERA WLAN (lemonades / sm8250 / qca6390) - test enablement.
+# Firmware/cold-boot/calibration bring-up may require additional QCOM/CNSS
+# recovery services (qrtr-ns, aera-pd-mapper, aera-wlan-prepare, module load);
+# see sm8250 AERA reference if supplicant/driver startup fails.
+on property:sys.aera.wlan.up=1
+    mkdir /tmp/recovery 0777
+    mkdir /tmp/recovery/sockets 0777
+
+    # Stage 3b: prep firmware/sockets and signal CNSS data-ready; fs_ready and
+    # cnss-daemon remain disabled for this isolated driver-load test.
+    start aera-wlan-load
+    start wpa_supplicant
+    setprop sys.aera.wlan.up 0
+
+service wpa_supplicant /system/bin/sh /system/bin/aera-wpa-supplicant.sh
+    disabled
+    seclabel u:r:recovery:s0
